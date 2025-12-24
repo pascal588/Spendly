@@ -1,0 +1,15 @@
+{
+  "name": "spendly",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Spendly - Gen Z Finance Management Web App",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace apps/web run dev",
+    "dev:api": "npm --workspace apps/api run dev"
+  },
+  "license": "MIT"
+}
