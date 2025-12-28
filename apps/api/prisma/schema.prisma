@@ -8,12 +8,22 @@ generator client {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  name      String
-  createdAt DateTime @default(now())
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  avatar       String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
   
   transactions Transaction[]
   wishlists    Wishlist[]
+  budgets      Budget[]
+  achievements Achievement[]
+  streak       UserStreak?
+  aiInsights   AIInsight[]
+  assets       Asset[]
+  categories   Category[]
 }
 
 model Transaction {
@@ -23,12 +33,43 @@ model Transaction {
   category    String
   type        String
   description String?
+  attachment  String?  // New: Foto/Struk
+  date        DateTime @default(now()) // Explicit date field might be useful, but maintaining createdAt for now is fine, maybe rename or add date for flexibility
   createdAt   DateTime @default(now())
   
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   @@index([userId])
   @@index([createdAt])
+}
+
+model Asset {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String
+  type      String   // e.g., Cash, Bank, E-Wallet, Investment
+  value     Float
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String
+  type      String   // income, expense
+  icon      String?
+  color     String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name, type])
 }
 
 model Wishlist {
@@ -42,4 +83,57 @@ model Wishlist {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   @@index([userId])
+}
+
+model Budget {
+  id        String   @id @default(uuid())
+  userId    String
+  category  String
+  monthYear String   // Format: "2024-12"
+  amount    Float
+  createdAt DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, category, monthYear])
+  @@index([userId])
+  @@index([monthYear])
+}
+
+model Achievement {
+  id          String   @id @default(uuid())
+  userId      String
+  type        String   // "first_transaction", "budget_master", "week_warrior", etc.
+  title       String
+  description String
+  icon        String
+  unlockedAt  DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+}
+
+model UserStreak {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  currentStreak  Int      @default(0)
+  longestStreak  Int      @default(0)
+  lastActivityAt DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AIInsight {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String   // "spending_insight", "recommendation", "prediction"
+  content   String
+  metadata  Json?
+  createdAt DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([type])
 }

@@ -7,10 +7,15 @@
     "seed": "node prisma/seed.js"
   },
   "dependencies": {
-    "fastify": "^4.28.0",
-    "@fastify/cors": "^9.0.0",
+    "@fastify/cors": "^11.2.0",
+    "@fastify/jwt": "^10.0.0",
+    "@fastify/multipart": "^9.3.0",
+    "@fastify/static": "^9.0.0",
+    "@prisma/client": "^5.19.1",
+    "bcrypt": "^6.0.0",
     "dotenv": "^16.4.5",
-    "@prisma/client": "^5.19.1"
+    "exceljs": "^4.4.0",
+    "fastify": "^5.6.2"
   },
   "devDependencies": {
     "prisma": "^5.19.1"
